@@ -1,0 +1,17 @@
+input UserProfileInput {
+  nombre: LimitedString!
+  primerApellido: LimitedString!
+  segundoApellido: LimitedString
+  curp: LimitedString!
+  rfc: LimitedString!
+}
+
+input UserSignUpInput {
+  username: Email!
+  password: LimitedString!
+  nombre: LimitedString!
+  primerApellido: LimitedString!
+  segundoApellido: LimitedString
+  curp: LimitedString!
+  rfc: LimitedString!
+}

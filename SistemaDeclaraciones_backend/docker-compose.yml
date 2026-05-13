@@ -1,0 +1,51 @@
+version: "3"
+
+services:
+  mongo:
+    image: mongo:4.4
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    ports:
+      - 27017:27017
+    volumes:
+      - mongo_data:/data/db
+
+  reports:
+    build:
+      context: ../SistemaDeclaraciones_reportes
+      args:
+        - NODE_ENV=${NODE_ENV}
+    environment:
+      PORT: 3010
+    ports:
+      - 3010:3010
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./
+      dockerfile: Dockerfile
+      args:
+        - NODE_ENV=${NODE_ENV}
+    environment:
+      PORT: 3000
+      REPORTS_URL: http://reports:3010
+      MONGO_HOSTNAME: mongo
+    restart: unless-stopped
+    depends_on:
+      - mongo
+      - reports
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/usr/app
+      - ../SistemaDeclaraciones_frontend/src/assets:/frontend-assets:ro
+    ports:
+      - 3000:3000
+
+volumes:
+  esdata:
+  mongo_data:

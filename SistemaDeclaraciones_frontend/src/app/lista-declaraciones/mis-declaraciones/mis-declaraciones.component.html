@@ -1,0 +1,95 @@
+<div fxFill fxLayout="column">
+  <app-header class="mg-btm-80px"></app-header>
+  <div class="contenedor">
+    <mat-toolbar class="background-white title-toolbar flex mg-top-100px">
+      <label class="step-title">Mis declaraciones</label>
+      <button mat-raised-button color="primary" class="big-button" [routerLink]="['/comienza-tu-declaracion']">
+        AGREGAR DECLARACIÓN
+      </button>
+    </mat-toolbar>
+    <mat-divider class="mg-height-50px-30px"></mat-divider>
+
+    <div class="pd-lateral">
+      <mat-tab-group mat-align-tabs="center" (selectedTabChange)="onTabChanged($event)">
+        <mat-tab label="Inicial"> </mat-tab>
+        <mat-tab label="Modificación"></mat-tab>
+        <mat-tab label="Conclusión"></mat-tab>
+      </mat-tab-group>
+      <mat-list>
+        <mat-list-item *ngFor="let declaracion of listaDeclaraciones">
+          <mat-card class="shadow">
+            <div class="flex" fxLayoutAlign="end center">
+              <div class="paragraph-flex">
+                <mat-label class="declaration-type">{{ declaracion.firmada ? 'Finalizada' : 'En progreso' }}</mat-label>
+              </div>
+            </div>
+            <div class="flex">
+              <div class="paragraph-flex">
+                <mat-icon matPrefix class="icon">description</mat-icon>
+                <p>
+                  TIPO DECLARACIÓN: <span class="negritas">{{ declaracion.tipoDeclaracion }}</span>
+                </p>
+              </div>
+              <div class="paragraph-flex">
+                <mat-icon matPrefix class="icon">segment</mat-icon>
+                <p>
+                  VERSIÓN:
+                  <span class="negritas">{{ declaracion.declaracionCompleta ? 'COMPLETA' : 'SIMPLIFICADA' }}</span>
+                </p>
+              </div>
+            </div>
+            <div class="flex">
+              <div class="paragraph-flex">
+                <mat-icon matPrefix class="icon">record_voice_over</mat-icon>
+                <p>
+                  DECLARANTE: <span class="negritas">{{ declaracion.owner?.username }}</span>
+                </p>
+              </div>
+              <div class="paragraph-flex">
+                <mat-icon matPrefix class="icon">date_range</mat-icon>
+                <p>
+                  ÚLTIMA ACTUALIZACIÓN: <span class="negritas">{{ declaracion.updatedAt | date: 'dd/MM/yyyy' }}</span>
+                </p>
+              </div>
+            </div>
+            <mat-divider></mat-divider>
+            <div class="boton-agregar">
+              <button
+                mat-button
+                color="primary"
+                *ngIf="!declaracion.firmada"
+                (click)="confirmDeleteDeclaration(declaracion._id)"
+              >
+                Eliminar
+              </button>
+              <button mat-button color="primary" *ngIf="!declaracion.firmada" (click)="editDeclaration(declaracion)">
+                Editar
+              </button>
+              <button mat-button color="primary" (click)="previewDeclaration(declaracion._id)">Ver</button>
+              <button mat-button color="primary" *ngIf="declaracion.firmada" (click)="enviarDeclaracion(declaracion)" [disabled]="declaracion.isLoading">
+                <app-loader class="inline-loader" [isLoading]="declaracion.isLoading"></app-loader>
+
+                <span *ngIf="!declaracion.isLoading">Enviar</span>  
+              </button>
+
+              <!-- <button mat-button color="primary" (click)="autorizarPublica(declaracion)"  *ngIf="declaracion.autorizaPublica !== true && declaracion.firmada === true">
+                Autorizo que sea pública
+              </button>
+              <span *ngIf="declaracion.autorizaPublica === true">
+                <mat-icon matPrefix color="primary">public</mat-icon>
+                Declaración autorizada para ser pública
+              </span> -->
+              
+            </div>
+          </mat-card>
+        </mat-list-item>
+      </mat-list>
+    </div>
+    <mat-divider class="mg-top-100px"></mat-divider>
+    <div class="center">
+      <app-paginator (siguienteClicked)="siguienteClicked"></app-paginator>
+    </div>
+  </div>
+
+  <app-footer></app-footer>
+</div>
